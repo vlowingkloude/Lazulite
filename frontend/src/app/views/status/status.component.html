@@ -1,0 +1,53 @@
+<div class="status-view">
+  <div class="card mb-3" *ngIf="error">
+    <div class="card-header text-white bg-danger">Error</div>
+    <pre class="card-body mb-0 text-danger">{{ error }}</pre>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-xl-8">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <span>Collection Freshness Graph</span>
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <span *ngIf="lastLoaded" class="text-muted small">Updated {{ lastLoaded | date:'mediumTime' }}</span>
+            <span *ngIf="snapshot" class="text-muted small">version {{ snapshot.version }}</span>
+            <button type="button" class="btn btn-sm btn-outline-primary" (click)="load()" [disabled]="busy">
+              Refresh
+            </button>
+          </div>
+        </div>
+        <div class="card-body p-2">
+          <app-architecture-graph
+            *ngIf="snapshot"
+            [snapshot]="snapshot"
+            [showFreshness]="true"
+            [collectionsOnly]="true"
+          ></app-architecture-graph>
+          <div *ngIf="!snapshot" class="text-muted p-4 text-center">No architecture loaded.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-4">
+      <div class="card">
+        <div class="card-header">Collection Freshness ({{ snapshot?.collections?.length || 0 }})</div>
+        <ul class="list-group list-group-flush">
+          <li class="list-group-item d-flex justify-content-between align-items-center" *ngFor="let collection of snapshot?.collections || []">
+            <div>
+              <div>{{ collection.name }}</div>
+              <small class="text-muted">{{ collection.kind }} on {{ collection.storeName || 'unknown' }}</small>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <span class="badge" [ngClass]="roleBadgeClass(collection.role)">{{ collection.role }}</span>
+              <span class="badge text-bg-light" title="currentTs">ts {{ currentTs(collection) }}</span>
+            </div>
+          </li>
+        </ul>
+        <div class="card-body text-muted small" *ngIf="!snapshot || snapshot.collections.length === 0">
+          No collections declared yet.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

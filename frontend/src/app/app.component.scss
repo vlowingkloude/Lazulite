@@ -1,0 +1,73 @@
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: #f1f3f7;
+}
+
+.app-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: #fff;
+  border-bottom: 1px solid #d8dbe0;
+}
+
+.app-tabs {
+  display: flex;
+  gap: 4px;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.app-tab {
+  position: relative;
+  padding: 15px 18px;
+  color: #6c757d;
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.app-tab:hover {
+  color: #212529;
+}
+
+.app-tab.active {
+  color: var(--lazulite-blue);
+}
+
+.app-tab.active::after {
+  position: absolute;
+  right: 16px;
+  bottom: -1px;
+  left: 16px;
+  height: 2px;
+  background: var(--lazulite-blue);
+  border-radius: 2px;
+  content: '';
+}
+
+.app-main {
+  flex: 1;
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+@media (max-width: 767.98px) {
+  .app-tabs {
+    padding: 0 12px;
+  }
+
+  .app-main {
+    padding: 16px;
+  }
+}

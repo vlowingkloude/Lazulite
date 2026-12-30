@@ -1,0 +1,33 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+group = 'org.lazulite'
+version = '1.0-SNAPSHOT'
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.apache.calcite:calcite-core:1.42.0'
+    implementation 'org.postgresql:postgresql:42.7.15'
+    implementation 'org.neo4j.driver:neo4j-java-driver:6.4.0'
+    implementation 'org.xerial:sqlite-jdbc:3.50.3.0'
+    implementation 'com.zaxxer:HikariCP:5.1.0'
+    implementation 'io.javalin:javalin:6.7.0'
+    implementation 'org.slf4j:slf4j-simple:2.0.20'
+    implementation 'com.fasterxml.jackson.core:jackson-databind:2.18.12'
+    testImplementation platform('org.junit:junit-bom:6.0.0')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+application {
+    mainClass = 'org.lazulite.server.LazuliteApplication'
+}
+
+test {
+    useJUnitPlatform()
+}

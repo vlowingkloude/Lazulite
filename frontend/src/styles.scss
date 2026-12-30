@@ -1,0 +1,30 @@
+html, body {
+  min-height: 100vh;
+  margin: 0;
+}
+
+body {
+  background: #f1f3f7;
+}
+
+/* Lazulite azure, used for primary actions, badges and the active tab. */
+:root {
+  --lazulite-blue: #1a6bb5;
+  --lazulite-blue-hover: #165b9b;
+  --lazulite-blue-active: #124b80;
+
+  --cui-primary: var(--lazulite-blue);
+  --cui-primary-rgb: 26, 107, 181;
+}
+
+.btn-primary {
+  --cui-btn-bg: var(--lazulite-blue);
+  --cui-btn-border-color: var(--lazulite-blue);
+  --cui-btn-hover-bg: var(--lazulite-blue-hover);
+  --cui-btn-hover-border-color: var(--lazulite-blue-hover);
+  --cui-btn-focus-shadow-rgb: 26, 107, 181;
+  --cui-btn-active-bg: var(--lazulite-blue-active);
+  --cui-btn-active-border-color: var(--lazulite-blue-active);
+  --cui-btn-disabled-bg: var(--lazulite-blue);
+  --cui-btn-disabled-border-color: var(--lazulite-blue);
+}

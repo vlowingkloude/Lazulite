@@ -1,0 +1,145 @@
+CREATE (store:RelationStore:Database {
+        name: 'pg_primary',
+        type: 'postgresql',
+        conn_string: 'jdbc:postgresql://10.88.0.3:5432/postgres?user=postgres&password=mysecretpassword'
+});
+
+CREATE (store:RelationStore:Database {
+        name: 'pg_replica',
+        type: 'postgresql',
+        conn_string: 'jdbc:postgresql://10.88.0.6:5432/postgres?user=postgres&password=mysecretpassword'
+});
+
+CREATE (store:RelationStore:Database {
+        name: 'backup',
+        type: 'sqlite',
+        conn_string: 'my.db'
+});
+
+CREATE (store:GraphStore:Database {
+        name: 'neo1',
+        type: 'neo4j',
+        uri: 'bolt://10.88.0.5:7687',
+        username: 'neo4j',
+        password: 'mysecretpassword'
+});
+
+CREATE (tab:Table:Collection {
+        name: 'person',
+        fields: ['id', 'firstName', 'lastName', 'gender', 'birthday', 'creationDate', 'locationIP', 'browserUsed'],
+        types: ['long', 'string', 'string', 'string', 'long', 'long', 'string', 'string'],
+        pk: ['id']
+});
+
+CREATE (tab:Table:Collection {
+        name: 'knows',
+        fields: ['id','id_src', 'id_dst'],
+        types: ['long', 'long', 'long'],
+        pk: ['id_src', 'id_dst']
+});
+
+MATCH (stab:Table {name: 'person'}), (dtab:Table {name: 'knows'})
+CREATE (dtab)-[r:Refers {
+        fields_dst: ['id', 'id'],
+        fields_src: ['id_src', 'id_dst']
+}]->(stab);
+
+CREATE (graph:Graph:Node:Collection {
+        name: 'person_node',
+        labels: ['Person'],
+        node_properties: ['id', 'firstName', 'lastName']
+});
+
+CREATE (graph:Graph:Edge:Collection {
+        name: 'knows_edge',
+        src_node_labels: ['Person'],
+        map_src_properties: ['id_src'],
+        src_node_properties: ['id'],
+        dst_node_labels: ['Person'],
+        map_dst_properties: ['id_dst'],
+        dst_node_properties: ['id'],
+        edge_label: 'KNOWS',
+        edge_properties: []
+});
+
+MATCH (n:Node {name:'person_node'}), (e:Edge {name:'knows_edge'})
+CREATE (e)-[r:ConnectsNodes]->(n)
+
+CREATE (tab:Table:Collection {
+        name: 'person_backup',
+        fields: ['id', 'firstName', 'lastName', 'gender', 'birthday', 'creationDate', 'locationIP', 'browserUsed'],
+        types: ['long', 'string', 'string', 'string', 'long', 'long', 'string', 'string'],
+        pk: ['id']
+});
+
+CREATE (tab:Table:Collection {
+        name: 'person_replica',
+        fields: ['id', 'firstName', 'lastName', 'gender', 'birthday', 'creationDate', 'locationIP', 'browserUsed'],
+        types: ['long', 'string', 'string', 'string', 'long', 'long', 'string', 'string'],
+        pk: ['id']
+});
+
+CREATE (tab:Table:Collection {
+        name: 'knows_replica',
+        fields: ['id','id_src', 'id_dst'],
+        types: ['long', 'long', 'long'],
+        pk: ['id_src', 'id_dst']
+});
+
+MATCH (tab:Table {name: 'person'}), (g:Node {name: 'person_node'})
+CREATE (tab)-[r:ProjectsOn {
+        fields_src: ['id', 'firstName', 'lastName'],
+        fields_dst: ['id', 'firstName', 'lastName'],
+        priority: 'low',
+        sync_policy: 'incremental'
+}]->(g);
+
+MATCH (tab:Table {name: 'knows'}), (g:Edge {name: 'knows_edge'})
+CREATE (tab)-[r:ProjectsOn {
+        fields_src: ['id_src', 'id_dst'],
+        fields_dst: ['id', 'id'],
+        priority: 'low',
+        sync_policy: 'incremental',
+}]->(g);
+
+MATCH (stab:Table {name: 'person'}), (dtab:Table {name: 'person_backup'})
+CREATE (stab)-[r:ReplicatesTo {
+        direction: 'directed',
+        priority: 'medium',
+        sync_policy: 'incremental'
+}]->(dtab);
+
+MATCH (stab:Table {name: 'person'}), (dtab:Table {name: 'person_replica'})
+CREATE (stab)-[r:ReplicatesTo {
+        direction: 'undirected',
+        priority: 'high',
+        sync_policy: 'incremental'
+}]->(dtab);
+
+MATCH (stab:Table {name: 'knows'}), (dtab:Table {name: 'knows_replica'})
+CREATE (stab)-[r:ReplicatesTo {
+        direction: 'undirected',
+        priority: 'high',
+        sync_policy: 'incremental'
+}]->(dtab);
+
+MATCH (store:RelationStore {name: 'pg_primary'}), (collection:Table {name: 'person'})
+CREATE (collection)-[r:StoresOn]->(store);
+
+MATCH (store:RelationStore {name: 'pg_primary'}), (collection:Table {name: 'knows'})
+CREATE (collection)-[r:StoresOn]->(store);
+
+MATCH (store:RelationStore {name: 'pg_replica'}), (collection:Table {name: 'person_replica'})
+CREATE (collection)-[r:StoresOn]->(store);
+
+MATCH (store:RelationStore {name: 'pg_replica'}), (collection:Table {name: 'knows_replica'})
+CREATE (collection)-[r:StoresOn]->(store);
+
+MATCH (store:RelationStore {name: 'backup'}), (collection:Table {name: 'person_backup'})
+CREATE (collection)-[r:StoresOn]->(store);
+
+MATCH (store:GraphStore {name: 'neo1'}), (collection:Node {name: 'person_node'})
+CREATE (collection)-[r:StoresOn]->(store);
+
+MATCH (store:GraphStore {name: 'neo1'}), (collection:Edge {name: 'knows_edge'})
+CREATE (collection)-[r:StoresOn]->(store);

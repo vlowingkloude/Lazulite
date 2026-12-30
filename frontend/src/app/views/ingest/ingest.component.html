@@ -1,0 +1,83 @@
+<div class="ingest-view">
+  <div class="row g-3">
+    <div class="col-xl-5">
+      <div class="card mb-3">
+        <div class="card-header">Data Ingest</div>
+        <div class="card-body">
+          <label class="form-label" for="datasetPath">LDBC dataset directory</label>
+          <input
+            id="datasetPath"
+            type="text"
+            class="form-control font-monospace"
+            [(ngModel)]="path"
+            [disabled]="busy"
+            placeholder="~/ldbcdata/sf1/social_network-sf1-CsvBasic-LongDateFormatter/"
+          />
+          <div class="d-flex justify-content-end mt-3">
+            <button type="button" class="btn btn-primary" (click)="ingest()" [disabled]="busy || !path.trim()">
+              {{ busy ? 'Ingesting…' : 'Ingest' }}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mb-3" *ngIf="error">
+        <div class="card-header text-white bg-danger">Error</div>
+        <pre class="card-body mb-0 text-danger">{{ error }}</pre>
+      </div>
+
+      <div class="card" *ngIf="report">
+        <div class="card-header">Last Ingest Report</div>
+        <div class="card-body">
+          <div class="mb-2">
+            <span class="badge text-bg-success me-2">Collections: {{ succeededCount }}/{{ report.collections.length }}</span>
+            <span class="badge text-bg-info me-2">Rows: {{ totalRows }}</span>
+            <span class="badge text-bg-light">Duration: {{ report.durationMs }} ms</span>
+          </div>
+          <div class="small text-muted text-break mb-2">
+            Dataset: <code>{{ report.datasetPath }}</code>
+          </div>
+          <ul class="text-danger mb-0" *ngIf="report.errors.length">
+            <li *ngFor="let err of report.errors">{{ err }}</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-7">
+      <div class="card">
+        <div class="card-header">Ingest Results</div>
+        <div class="table-responsive" *ngIf="report && report.collections.length">
+          <table class="table table-sm table-striped mb-0">
+            <thead>
+              <tr>
+                <th>Collection</th>
+                <th>Kind</th>
+                <th>Store</th>
+                <th class="text-end">Rows</th>
+                <th class="text-end">Duration</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of report.collections">
+                <td>{{ item.collection }}</td>
+                <td>{{ item.kind }}</td>
+                <td>{{ item.store }}</td>
+                <td class="text-end">{{ item.rows }}</td>
+                <td class="text-end">{{ item.durationMs }} ms</td>
+                <td>
+                  <span *ngIf="!item.error" class="badge text-bg-success">OK</span>
+                  <span *ngIf="item.error" class="badge text-bg-danger" [title]="item.error">Error</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card-body text-muted text-center py-4" *ngIf="!report || report.collections.length === 0">
+          No ingest run yet.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

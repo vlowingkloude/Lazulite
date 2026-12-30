@@ -1,0 +1,120 @@
+<div class="architecture-view">
+  <div class="row g-3">
+    <div class="col-xl-5">
+      <div class="card mb-3">
+        <div class="card-header">Cypher Definition</div>
+        <div class="card-body">
+          <textarea
+            class="form-control font-monospace"
+            rows="18"
+            [(ngModel)]="cypher"
+            placeholder="Paste Cypher statements here. Separate statements with semicolons."
+          ></textarea>
+          <div class="form-check mt-3">
+            <input id="replaceExisting" class="form-check-input" type="checkbox" [(ngModel)]="replaceExisting" />
+            <label class="form-check-label" for="replaceExisting">Replace existing architecture before loading</label>
+          </div>
+          <div class="d-flex justify-content-end mt-3">
+            <button type="button" class="btn btn-primary" (click)="submitAndApply()" [disabled]="busy || !cypher.trim()">
+              Submit &amp; Apply
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mb-3" *ngIf="error">
+        <div class="card-header text-white bg-danger">Error</div>
+        <pre class="card-body mb-0 text-danger">{{ error }}</pre>
+      </div>
+
+      <div class="card" *ngIf="applyReport">
+        <div class="card-header">Last Apply Report</div>
+        <div class="card-body">
+          <div class="mb-2">
+            <span class="badge text-bg-success me-2">Tables created: {{ applyReport.createdTables }}</span>
+            <span class="badge text-bg-info">Graph collections cleared: {{ applyReport.clearedGraphCollections }}</span>
+          </div>
+          <div *ngIf="applyReport.errors.length" class="mb-3">
+            <strong class="text-danger">Errors</strong>
+            <ul class="text-danger mb-0">
+              <li *ngFor="let err of applyReport.errors">{{ err }}</li>
+            </ul>
+          </div>
+          <details>
+            <summary>Executed statements ({{ applyReport.statements.length }})</summary>
+            <pre class="bg-light p-2 mt-2">{{ applyReport.statements.join('\n') }}</pre>
+          </details>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-7">
+      <div class="card mb-3">
+        <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <span>Architecture Graph</span>
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <button
+              *ngIf="hasKnowsEdge && !knowsEdgeDisabled"
+              type="button"
+              class="btn btn-sm btn-outline-danger"
+              (click)="disableKnowsEdge()"
+              [disabled]="busy"
+            >
+              Disable knows_edge
+            </button>
+            <span *ngIf="knowsEdgeDisabled" class="badge text-bg-secondary">knows_edge updates disabled</span>
+            <span *ngIf="snapshot" class="text-muted small">version {{ snapshot.version }}</span>
+          </div>
+        </div>
+        <div class="card-body p-2">
+          <app-architecture-graph *ngIf="snapshot" [snapshot]="snapshot"></app-architecture-graph>
+          <div *ngIf="!snapshot" class="text-muted p-4 text-center">No architecture loaded.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ng-container *ngIf="snapshot">
+    <div class="row g-3">
+      <div class="col-md-4">
+        <div class="card">
+          <div class="card-header">Stores ({{ snapshot.stores.length }})</div>
+          <ul class="list-group list-group-flush">
+            <li class="list-group-item d-flex justify-content-between align-items-center" *ngFor="let store of snapshot.stores">
+              <div>
+                <div>{{ store.name }}</div>
+                <small class="text-muted">{{ store.type }}</small>
+              </div>
+              <span class="badge text-bg-secondary">{{ store.type }}</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card">
+          <div class="card-header">Collections ({{ snapshot.collections.length }})</div>
+          <ul class="list-group list-group-flush">
+            <li class="list-group-item d-flex justify-content-between align-items-center" *ngFor="let collection of snapshot.collections">
+              <div>
+                <div>{{ collection.name }}</div>
+                <small class="text-muted">{{ collection.kind }} on {{ collection.storeName || 'unknown' }}</small>
+              </div>
+              <span class="badge" [ngClass]="roleBadgeClass(collection.role)">{{ collection.role }}</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card">
+          <div class="card-header">Relationships ({{ snapshot.relationships.length }})</div>
+          <ul class="list-group list-group-flush">
+            <li class="list-group-item" *ngFor="let edge of snapshot.relationships">
+              <div>{{ edge.source }} <span class="text-primary">-[{{ edge.type }}]-&gt;</span> {{ edge.target }}</div>
+              <small class="text-muted">{{ edge.type }}</small>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>

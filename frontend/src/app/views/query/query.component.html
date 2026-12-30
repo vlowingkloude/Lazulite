@@ -1,0 +1,94 @@
+<div class="query-view">
+  <div class="row g-3">
+    <div class="col-lg-5">
+      <div class="card">
+        <div class="card-header">Query</div>
+        <div class="card-body">
+          <textarea
+            #queryInput
+            class="form-control font-monospace"
+            rows="12"
+            [(ngModel)]="query"
+            placeholder="Example: SELECT DISTINCT k2.id_dst AS friend_id FROM knows k1 JOIN knows k2 ON k1.id_dst = k2.id_src WHERE k1.id_src = 933"
+          ></textarea>
+
+          <label class="form-label mt-3" for="freshness">Acceptable freshness</label>
+          <input
+            id="freshness"
+            class="form-control"
+            type="number"
+            [(ngModel)]="acceptableFreshness"
+          />
+
+          <button
+            type="button"
+            class="btn btn-primary mt-3"
+            (click)="execute()"
+            [disabled]="busy || !query.trim()"
+          >
+            Execute
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-7">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <span>Execution History</span>
+          <button type="button" class="btn btn-sm btn-outline-secondary" (click)="clearHistory()" [disabled]="history.length === 0">
+            Clear History
+          </button>
+        </div>
+        <div class="card-body">
+          <div *ngIf="history.length === 0" class="text-muted text-center py-4">
+            No queries executed yet.
+          </div>
+
+          <div class="query-result mb-3" *ngFor="let item of history">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <code class="d-block">{{ item.query }}</code>
+              <span class="badge ms-2" [ngClass]="pathBadgeClass(item.path)">{{ item.path }}</span>
+            </div>
+
+            <div class="d-flex flex-wrap gap-3 small text-muted mb-2">
+              <span>
+                Engine:
+                <strong *ngIf="item.engine" class="text-dark">{{ item.engine }}</strong>
+                <em *ngIf="!item.engine">not executed</em>
+              </span>
+              <span *ngIf="item.collection">Collection: <strong class="text-dark">{{ item.collection }}</strong></span>
+              <span>Status: <strong [ngClass]="statusTextClass(item.status)">{{ item.status }}</strong></span>
+              <span *ngIf="item.latencyMs !== null">Latency: <strong class="text-dark">{{ item.latencyMs }} ms</strong></span>
+              <span *ngIf="item.acceptableFreshness !== null">Freshness: {{ item.acceptableFreshness }}</span>
+              <span *ngIf="item.replicationSeq !== null">Replication seq: <strong class="text-dark">{{ item.replicationSeq }}</strong></span>
+              <span *ngIf="item.replicationTargets?.length">Targets: <strong class="text-dark">{{ item.replicationTargets.join(', ') }}</strong></span>
+            </div>
+
+            <div *ngIf="item.error" class="alert alert-danger py-2 mb-2">{{ item.error }}</div>
+
+            <div *ngIf="item.executed" class="mb-2">
+              <span class="badge text-bg-light me-2">Rows: {{ item.rows.length }}</span>
+              <span class="badge text-bg-light">Update count: {{ item.updateCount }}</span>
+            </div>
+
+            <div class="table-responsive" *ngIf="item.executed && item.rows.length">
+              <table class="table table-sm table-striped mb-0">
+                <thead>
+                  <tr>
+                    <th *ngFor="let column of item.columns">{{ column }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let row of item.rows">
+                    <td *ngFor="let column of item.columns">{{ row[column] }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
